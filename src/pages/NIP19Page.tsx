@@ -114,6 +114,15 @@ function ProfileView({ pubkey }: { pubkey: string }) {
 function NoteView({ noteId }: { noteId: string }) {
   const { nostr } = useNostr();
 
+  const ZapButton = () => {
+    return (
+      <Button variant="outline" className="w-full gap-2">
+        <Zap className="w-4 h-4" />
+        Zap diesen Artikel
+      </Button>
+    );
+  };
+
   const { data: eventData, isLoading, error } = useQuery({
     queryKey: ['note', noteId],
     queryFn: async (context) => {
@@ -324,7 +333,7 @@ function NoteView({ noteId }: { noteId: string }) {
               <h3 className="heading-sans text-lg">Aktionen</h3>
             </CardHeader>
             <CardContent className="p-4 space-y-3">
-              <ZapButton target={eventData}>
+              <ZapButton>
                 <Button variant="outline" className="w-full gap-2">
                   <Zap className="w-4 h-4" />
                   Zap diesen Artikel
