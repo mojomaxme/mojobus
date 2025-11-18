@@ -62,12 +62,30 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
+				// Vanlife Blog Farbschema
+				'ocean-blue': '#0a2540',
+				'sunset-orange': '#ff6b35',
+				'sand-beige': '#f4e8d0',
+				'wave-foam': '#e8f4f8',
+				'vanlife-slate': '#4a5568',
+				'solar-yellow': '#ffd60a',
+				'forest-green': '#2d6a4f',
+				'bitcoin-orange': '#f7931a',
+				'horizon-pink': '#ff758f'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',
 				sm: 'calc(var(--radius) - 4px)'
+			},
+			fontFamily: {
+				'serif': ['Playfair Display', 'serif'],
+				'sans': ['Inter Variable', 'Inter', 'system-ui', 'sans-serif'],
+				'heading': ['Outfit Variable', 'Outfit', 'system-ui', 'sans-serif'],
+				'ui': ['Manrope', 'system-ui', 'sans-serif'],
+				'quote': ['Cormorant Infant', 'serif'],
+				'mono': ['JetBrains Mono', 'monospace']
 			},
 			keyframes: {
 				'accordion-down': {

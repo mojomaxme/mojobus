@@ -4,89 +4,86 @@
 
 @layer base {
   :root {
+    /* Vanlife Light Theme */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 220 13% 18%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 220 13% 18%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 220 13% 18%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 16 100% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 45 25% 95%;
+    --secondary-foreground: 220 13% 18%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 45 25% 95%;
+    --muted-foreground: 220 13% 45%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 16 100% 60%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 45 15% 90%;
+    --input: 45 15% 90%;
+    --ring: 16 100% 50%;
 
-    --radius: 0.5rem;
+    --radius: 1rem;
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Vanlife Sidebar */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 13% 18%;
+    --sidebar-primary: 16 100% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 45 25% 95%;
+    --sidebar-accent-foreground: 220 13% 18%;
+    --sidebar-border: 45 15% 90%;
+    --sidebar-ring: 16 100% 50%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Vanlife Dark Theme */
+    --background: 215 42% 12%;
+    --foreground: 0 0% 98%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 215 42% 12%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 215 42% 12%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 16 100% 50%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 215 42% 18%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 215 42% 18%;
+    --muted-foreground: 0 0% 65%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 16 100% 60%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --border: 215 42% 18%;
+    --input: 215 42% 18%;
+    --ring: 16 100% 50%;
+
+    --sidebar-background: 215 42% 12%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 16 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 215 42% 18%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 215 42% 18%;
+    --sidebar-ring: 16 100% 50%;
   }
 }
 
@@ -96,6 +93,102 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  /* Vanlife Hero Section */
+  .hero-gradient {
+    background: linear-gradient(135deg, theme('colors.ocean-blue') 0%, theme('colors.wave-foam') 100%);
+  }
+
+  .sunset-gradient {
+    background: linear-gradient(135deg, theme('colors.sunset-orange') 0%, theme('colors.horizon-pink') 50%, theme('colors.ocean-blue') 100%);
+  }
+
+  /* Text Styles */
+  .heading-serif {
+    @apply font-serif text-4xl md:text-6xl font-bold tracking-tight;
+  }
+
+  .heading-sans {
+    @apply font-heading text-3xl md:text-5xl font-semibold;
+  }
+
+  .body-text {
+    @apply text-lg md:text-xl leading-relaxed;
+  }
+
+  .quote-text {
+    @apply font-quote text-2xl md:text-3xl italic;
+  }
+
+  /* Card Styles */
+  .vanlife-card {
+    @apply bg-card border border-border rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+
+  .vanlife-card-hover {
+    @apply hover:scale-[1.02] hover:-translate-y-1;
+  }
+
+  /* Button Styles */
+  .vanlife-btn-primary {
+    @apply bg-sunset-orange hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-full transition-all duration-300 hover:scale-105;
+  }
+
+  .vanlife-btn-secondary {
+    @apply bg-wave-foam hover:bg-sand-beige text-ocean-blue font-medium py-3 px-6 rounded-full transition-all duration-300 border-2 border-ocean-blue;
+  }
+
+  /* Navigation */
+  .nav-glass {
+    @apply backdrop-blur-md bg-white/80 dark:bg-ocean-blue/80 border border-border/50;
+  }
+
+  /* Content Sections */
+  .section-padding {
+    @apply py-16 md:py-24;
+  }
+
+  .content-max-width {
+    @apply max-w-7xl mx-auto px-4 md:px-6 lg:px-8;
+  }
+
+  /* Vanlife Specific Elements */
+  .vanlife-timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 100%;
+    background: linear-gradient(180deg, theme('colors.sunset-orange'), theme('colors.ocean-blue'));
+  }
+
+  .ocean-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, theme('colors.wave-foam'), transparent);
+    @apply my-12;
+  }
+}
+
+@layer utilities {
+  .text-shadow {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .text-shadow-lg {
+    text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .parallax {
+    transform: translateZ(0);
+    will-change: transform;
   }
 }
