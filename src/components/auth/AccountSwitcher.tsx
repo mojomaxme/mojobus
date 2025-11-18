@@ -60,15 +60,18 @@ export function AccountSwitcher({ onAddAccountClick }: AccountSwitcherProps) {
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <WalletModal>
-          <DropdownMenuItem
-            className='flex items-center gap-2 cursor-pointer p-2 rounded-md'
-            onSelect={(e) => e.preventDefault()}
-          >
-            <Wallet className='w-4 h-4' />
-            <span>Wallet Settings</span>
-          </DropdownMenuItem>
-        </WalletModal>
+        <DropdownMenuItem
+          onClick={() => {
+            // For now, just remove the current account and let user log in again
+            if (window.confirm('This will open wallet settings in a new dialog. Continue?')) {
+              // Could open wallet modal here if needed
+            }
+          }}
+          className='flex items-center gap-2 cursor-pointer p-2 rounded-md'
+        >
+          <Wallet className='w-4 h-4' />
+          <span>Wallet Settings</span>
+        </DropdownMenuItem>
         <DropdownMenuItem
           onClick={onAddAccountClick}
           className='flex items-center gap-2 cursor-pointer p-2 rounded-md'

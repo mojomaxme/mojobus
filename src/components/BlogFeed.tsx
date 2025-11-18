@@ -15,12 +15,12 @@ export function BlogFeed() {
 
   // Filter posts based on search and author selection
   const filteredPosts = posts?.filter(post => {
-    const matchesSearch = searchTerm === '' || 
+    const matchesSearch = searchTerm === '' ||
       post.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
       post.author.name.toLowerCase().includes(searchTerm.toLowerCase());
-    
+
     const matchesAuthor = !selectedAuthor || post.author.npub === selectedAuthor;
-    
+
     return matchesSearch && matchesAuthor;
   }) || [];
 
@@ -30,10 +30,26 @@ export function BlogFeed() {
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-500 mb-4">Fehler beim Laden der Blog-Beiträge</p>
-        <Button onClick={() => window.location.reload()}>
-          Erneut versuchen
-        </Button>
+        <div className="max-w-md mx-auto space-y-4">
+          <Waves className="w-16 h-16 text-ocean-blue mx-auto mb-4 opacity-50" />
+          <h3 className="text-xl font-semibold mb-2">Verbindungsprobleme</h3>
+          <p className="text-muted-foreground mb-4">
+            Die Blog-Beiträge konnten nicht von den Nostr-Relays geladen werden.
+            Bitte überprüfe deine Internetverbindung oder versuche es später erneut.
+          </p>
+          <div className="space-y-2">
+            <Button onClick={() => window.location.reload()}>
+              Seite neu laden
+            </Button>
+            <Button variant="outline" onClick={() => {
+              // Clear any potential cache issues
+              localStorage.clear();
+              window.location.reload();
+            }}>
+              Cache leeren
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -44,16 +60,16 @@ export function BlogFeed() {
       <section className="hero-gradient text-white rounded-3xl p-8 md:p-12 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-32 h-32 md:w-48 md:h-48 bg-sunset-orange/20 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-40 h-40 md:w-56 md:h-56 bg-wave-foam/20 rounded-full blur-3xl" />
-        
+
         <div className="relative z-10 max-w-4xl">
           <h1 className="heading-serif text-white mb-4">
             Unser Leben am Meer
           </h1>
           <p className="body-text text-white/90 mb-6 max-w-2xl">
-            Perpetual Traveler – Abenteuer, Freiheit und die Rhythmen des Ozeans. 
+            Perpetual Traveler – Abenteuer, Freiheit und die Rhythmen des Ozeans.
             Begleite Mojo und Leon auf ihrer Reise durch Europa im Wohnmobil.
           </p>
-          
+
           <div className="flex flex-wrap gap-4 items-center">
             <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-2 rounded-full">
               <MapPin className="w-4 h-4" />
@@ -77,7 +93,7 @@ export function BlogFeed() {
           <h2 className="heading-sans text-2xl">Autoren</h2>
           <Sun className="w-6 h-6 text-sunset-orange" />
         </div>
-        
+
         <div className="flex flex-wrap gap-4 mb-8">
           <Button
             variant={selectedAuthor === null ? "default" : "outline"}
@@ -86,7 +102,7 @@ export function BlogFeed() {
           >
             Alle Autoren
           </Button>
-          
+
           {AUTHORS.map((author) => (
             <Button
               key={author.npub}
@@ -130,13 +146,26 @@ export function BlogFeed() {
           <div className="text-center py-12">
             <div className="max-w-md mx-auto">
               <Sun className="w-16 h-16 text-sunset-orange mx-auto mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Keine Geschichten gefunden</h3>
+              <h3 className="text-xl font-semibold mb-2">
+                {isLoading ? "Lade Geschichten..." : "Keine Geschichten gefunden"}
+              </h3>
               <p className="text-muted-foreground">
-                {searchTerm || selectedAuthor 
+                {searchTerm || selectedAuthor
                   ? "Versuche es mit einer anderen Suche oder wähle einen anderen Autor aus."
-                  : "Bleib dran – bald gibt es neue Abenteuer vom Meer!"
+                  : isLoading
+                    ? "Wir laden die neuesten Abenteuer vom Meer..."
+                    : "Noch keine Geschichten von diesen Autoren gefunden. Stelle sicher, dass die Autoren aktiv auf Nostr posten!"
                 }
               </p>
+              {!isLoading && (
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => window.location.reload()}
+                >
+                  Erneut laden
+                </Button>
+              )}
             </div>
           </div>
         ) : (
