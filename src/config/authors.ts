@@ -7,7 +7,7 @@ export interface Author {
 
 export const AUTHORS: Author[] = [
   {
-    npub: 'npub1fl2yc33wjllyg7m50g5mkyz0ajzp9fvmvrxaquht9dzm8l523wsqwaspf5',
+    npub: 'npub1jn4arsy5pzqausut0u79x2mnur2dd34szcxnlc9c5407f828002qdls5wz',
     name: 'Mojo',
     role: 'Hauptautor & Vanlife Explorer',
     bio: 'Perpetual Traveler mit einer Leidenschaft für das Meer, Sonnenuntergänge und die Freiheit des Lebens auf vier Rädern.'
