@@ -7,16 +7,17 @@ export interface Author {
 
 export const AUTHORS: Author[] = [
   {
-    npub: 'npub1jn4arsy5pzqausut0u79x2mnur2dd34szcxnlc9c5407f828002qdls5wz',
+    npub: 
+'npub1f4vym2mu3q9fsz08muz8d469hl568l5358qx90qlaspyuz67ru0sfxvupf',
     name: 'Mojo',
-    role: 'Hauptautor & Vanlife Explorer',
+    role: 'HVanlife Explorer',
     bio: 'Perpetual Traveler mit einer Leidenschaft für das Meer, Sonnenuntergänge und die Freiheit des Lebens auf vier Rädern.'
   },
   {
-    npub: 'npub1f4vym2mu3q9fsz08muz8d469hl568l5358qx90qlaspyuz67ru0sfxvupf',
-    name: 'Leon (Lionhunter)',
+    npub:    'npub1jn4arsy5pzqausut0u79x2mnur2dd34szcxnlc9c5407f828002qdls5wz',
+    name: 'SumSum',
     role: 'Co-Autor & Road Trip Companion',
-    bio: 'Abenteurer, Technik-Enthusiast und immer auf der Suche nach dem nächsten perfekten Campingplatz am Ozean.'
+    bio: 'Abenteurer, Technik-Enthusiast und immer auf der Suche nach dem nächsten perfekten Platz am Ozean.'
   }
 ];
 

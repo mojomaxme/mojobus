@@ -7,6 +7,8 @@ import { de } from 'date-fns/locale';
 import { NoteContent } from '@/components/NoteContent';
 import { useAuthor } from '@/hooks/useAuthor';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useNavigate } from 'react-router-dom';
+import { nip19 } from 'nostr-tools';
 
 interface BlogCardProps {
   post: BlogPost;
@@ -16,13 +18,40 @@ interface BlogCardProps {
 export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
   const { data: authorData } = useAuthor(post.pubkey);
   const metadata = authorData?.metadata;
+  const navigate = useNavigate();
 
   const isFeatured = variant === 'featured';
-  
+
+  const handleCardClick = () => {
+    // Create NIP-19 identifier for the event
+    try {
+      const naddr = nip19.naddrEncode({
+        kind: post.kind,
+        pubkey: post.pubkey,
+        identifier: post.tags.find(tag => tag[0] === 'd')?.[1] || post.id.slice(0, 8),
+        relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
+      });
+
+      // Navigate to the post
+      navigate(`/${naddr}`);
+    } catch (error) {
+      console.error('Failed to create naddr:', error);
+      // Fallback: navigate to event ID
+      const nevent = nip19.neventEncode({
+        id: post.id,
+        relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
+      });
+      navigate(`/${nevent}`);
+    }
+  };
+
   return (
-    <Card className={`vanlife-card vanlife-card-hover overflow-hidden group cursor-pointer ${
-      isFeatured ? 'md:col-span-2 lg:col-span-2' : ''
-    }`}>
+    <Card
+      onClick={handleCardClick}
+      className={`vanlife-card vanlife-card-hover overflow-hidden group cursor-pointer ${
+        isFeatured ? 'md:col-span-2 lg:col-span-2' : ''
+      }`}
+    >
       {/* Hero Image Section for Featured Posts */}
       {isFeatured && (
         <div className="h-48 md:h-64 bg-gradient-to-br from-ocean-blue to-sunset-gradient relative overflow-hidden">
@@ -39,7 +68,7 @@ export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
           </div>
         </div>
       )}
-      
+
       <CardHeader className={isFeatured ? 'pb-2' : ''}>
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
@@ -59,15 +88,15 @@ export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground">
-                {formatDistanceToNow(new Date(post.created_at * 1000), { 
-                  addSuffix: true, 
-                  locale: de 
+                {formatDistanceToNow(new Date(post.created_at * 1000), {
+                  addSuffix: true,
+                  locale: de
                 })}
               </p>
             </div>
           </div>
         </div>
-        
+
         {/* Content Preview */}
         <div className={`mt-3 ${isFeatured ? 'space-y-3' : ''}`}>
           {isFeatured && (
@@ -75,25 +104,25 @@ export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
               {post.content.split('\n')[0]?.replace(/^#\s*/, '') || 'Vanlife Abenteuer'}
             </h2>
           )}
-          
+
           <div className={`whitespace-pre-wrap break-words ${
             isFeatured ? 'body-text text-muted-foreground' : 'text-sm text-muted-foreground line-clamp-3'
           }`}>
-            <NoteContent 
-              event={post} 
-              className={isFeatured ? '' : 'text-sm'} 
+            <NoteContent
+              event={post}
+              className={isFeatured ? '' : 'text-sm'}
             />
           </div>
         </div>
       </CardHeader>
-      
+
       <CardFooter className="flex items-center justify-between pt-0">
         <div className="flex items-center gap-2">
           <Badge variant="secondary" className="bg-sand-beige text-ocean-blue border-none text-xs">
             {post.readingTime} Min. Lesezeit
           </Badge>
         </div>
-        
+
         <div className="flex items-center gap-2 text-muted-foreground">
           <span className="text-xs">Weiterlesen</span>
           <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -107,7 +136,7 @@ export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
 
 export function BlogCardSkeleton({ variant = 'default' }: { variant?: 'default' | 'featured' }) {
   const isFeatured = variant === 'featured';
-  
+
   return (
     <Card className={`${isFeatured ? 'md:col-span-2 lg:col-span-2' : ''}`}>
       {isFeatured && (
