@@ -1,23 +1,189 @@
-import { nip19 } from 'nostr-tools';
-import { useParams } from 'react-router-dom';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { formatDistanceToNow } from 'date-fns';
-import { de } from 'date-fns/locale';
-import { NoteContent } from '@/components/NoteContent';
-import { useAuthor } from '@/hooks/useAuthor';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Calendar, Zap, MessageSquare, Clock, Tag, User } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { useNostr } from '@nostrify/react';
+import { nip19 } from "nostr-tools";
+import { useParams } from "react-router-dom";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { NoteContent } from "@/components/NoteContent";
+import { useAuthor } from "@/hooks/useAuthor";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Clock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useNostr } from "@nostrify/react";
+import { formatDistanceToNow } from "date-fns";
+import { de } from "date-fns/locale";
 
-import { CommentsSection } from '@/components/comments/CommentsSection';
-import NotFound from './NotFound';
-import { AUTHORS } from '@/config/authors';
-import type { NostrEvent } from '@nostrify/nostrify';
+import { CommentsSection } from "@/components/comments/CommentsSection";
+import NotFound from "./NotFound";
+import { AUTHORS } from "@/config/authors";
+
+// Shared component for displaying full event content
+function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }) {
+  const { data: authorData } = useAuthor(eventData.pubkey);
+  const author = AUTHORS.find(a => {
+    try {
+      const { data } = nip19.decode(a.npub);
+      return data === eventData.pubkey;
+    } catch {
+      return false;
+    }
+  });
+
+  const title = eventData.tags.find((tag: string[]) => tag[0] === 'title')?.[1] ||
+                eventData.content.split('\n')[0]?.replace(/^#\s*/, '') ||
+                'Vanlife Abenteuer';
+
+  const summary = eventData.tags.find((tag: string[]) => tag[0] === 'summary')?.[1] || '';
+  const image = eventData.tags.find((tag: string[]) => tag[0] === 'image')?.[1];
+  const publishedAt = eventData.tags.find((tag: string[]) => tag[0] === 'published_at')?.[1] || eventData.created_at;
+  const wordCount = eventData.content.split(/\s+/).length;
+  const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+
+  // Extract images from content if no image tag exists
+  const hasContentImages = !image && (
+    eventData.content.includes('http') &&
+    (eventData.content.includes('.jpg') ||
+     eventData.content.includes('.png') ||
+     eventData.content.includes('.gif') ||
+     eventData.content.includes('.webp'))
+  );
+
+  return (
+    <div className="container mx-auto py-8 max-w-4xl">
+      <div className="mb-6">
+        <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+          Zurück zum Blog
+        </Link>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          {/* Header Image */}
+          {(image || hasContentImages) && (
+            <div className="w-full h-64 md:h-96 bg-gradient-to-br from-ocean-blue to-sunset-gradient relative overflow-hidden">
+              {image ? (
+                <img
+                  src={image}
+                  alt={title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center text-white p-8">
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">{title}</h2>
+                    <p className="text-lg opacity-90">Vanlife Abenteuer am Meer</p>
+                  </div>
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+            </div>
+          )}
+
+          <div className="p-8">
+            {/* Article Header */}
+            <div className="mb-8">
+              <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-gray-100 leading-tight">
+                {title}
+              </h1>
+
+              {/* Author & Metadata */}
+              <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-12 w-12">
+                    <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
+                    <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
+                      {author?.name?.charAt(0) || authorData?.metadata?.name?.charAt(0) || '?'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold">
+                        {authorData?.metadata?.name || author?.name || 'Mojobus'}
+                      </h3>
+                      {author && (
+                        <Badge variant="outline" className="text-xs">
+                          {author.role}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {formatDistanceToNow(new Date(publishedAt * 1000), {
+                        addSuffix: true,
+                        locale: de
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    {readingTime} Min. Lesezeit
+                  </div>
+                  <Badge variant="secondary" className="bg-sand-beige text-ocean-blue border-none">
+                    {eventData.kind === 1 ? 'Note' : `Kind ${eventData.kind}`}
+                  </Badge>
+                </div>
+              </div>
+
+              {/* Summary */}
+              {summary && (
+                <div className="mb-8 p-6 bg-sand-beige/20 dark:bg-sand-beige/10 rounded-lg">
+                  <p className="text-lg text-muted-foreground italic">
+                    {summary}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Article Content */}
+            <div className="prose prose-slate dark:prose-invert max-w-none mb-8">
+              <NoteContent
+                event={eventData}
+                className="text-base leading-relaxed"
+              />
+            </div>
+
+            {/* Tags */}
+            {eventData.tags.filter((tag: string[]) => tag[0] === 't').length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold mb-3">Tags</h3>
+                <div className="flex flex-wrap gap-2">
+                  {eventData.tags
+                    .filter((tag: string[]) => tag[0] === 't')
+                    .map((tag: string[], index: number) => (
+                      <Badge key={index} variant="secondary">
+                        #{tag[1]}
+                      </Badge>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* Event ID for reference */}
+            <div className="mt-8 pt-8 border-t border-border">
+              <p className="text-xs text-muted-foreground">
+                Event ID: {noteId}
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Comments Section */}
+      <div className="mt-8">
+        <CommentsSection
+          root={eventData}
+          title="Kommentare"
+          emptyStateMessage="Noch keine Kommentare"
+          emptyStateSubtitle="Sei der Erste, der einen Kommentar hinterlässt!"
+        />
+      </div>
+    </div>
+  );
+}
 
 export function NIP19Page() {
   const { nip19: identifier } = useParams<{ nip19: string }>();
@@ -36,27 +202,21 @@ export function NIP19Page() {
   const { type, data } = decoded;
 
   switch (type) {
-    case 'npub':
+    case "npub":
       return <ProfileView pubkey={data as string} />;
-
-    case 'nprofile':
+    case "nprofile":
       return <ProfileView pubkey={data.pubkey} />;
-
-    case 'note':
+    case "note":
       return <NoteView noteId={data as string} />;
-
-    case 'nevent':
+    case "nevent":
       return <EventView eventData={data} />;
-
-    case 'naddr':
+    case "naddr":
       return <AddressableView addrData={data} />;
-
     default:
       return <NotFound />;
   }
 }
 
-// Profile View Component
 function ProfileView({ pubkey }: { pubkey: string }) {
   const { data: authorData } = useAuthor(pubkey);
   const metadata = authorData?.metadata;
@@ -84,11 +244,11 @@ function ProfileView({ pubkey }: { pubkey: string }) {
             <Avatar className="h-20 w-20">
               <AvatarImage src={metadata?.picture} alt={metadata?.name} />
               <AvatarFallback className="text-2xl">
-                {metadata?.name?.charAt(0) || '?'}
+                {metadata?.name?.charAt(0) || "?"}
               </AvatarFallback>
             </Avatar>
             <div>
-              <h1 className="text-2xl font-bold">{metadata?.name || 'Unknown'}</h1>
+              <h1 className="text-2xl font-bold">{metadata?.name || "Unknown"}</h1>
               {author && (
                 <Badge variant="outline" className="mt-1">
                   {author.role}
@@ -110,18 +270,8 @@ function ProfileView({ pubkey }: { pubkey: string }) {
   );
 }
 
-// Note View Component
 function NoteView({ noteId }: { noteId: string }) {
   const { nostr } = useNostr();
-
-  const ZapButton = () => {
-    return (
-      <Button variant="outline" className="w-full gap-2">
-        <Zap className="w-4 h-4" />
-        Zap diesen Artikel
-      </Button>
-    );
-  };
 
   const { data: eventData, isLoading, error } = useQuery({
     queryKey: ['note', noteId],
@@ -134,7 +284,6 @@ function NoteView({ noteId }: { noteId: string }) {
       try {
         const events = await nostr.query([
           {
-            kinds: [1],
             ids: [noteId],
             limit: 1
           }
@@ -148,16 +297,6 @@ function NoteView({ noteId }: { noteId: string }) {
     },
     staleTime: 5 * 60 * 1000,
     retry: 2
-  });
-
-  const { data: authorData } = useAuthor(eventData?.pubkey || '');
-  const author = AUTHORS.find(a => {
-    try {
-      const { data } = nip19.decode(a.npub);
-      return data === eventData?.pubkey;
-    } catch {
-      return false;
-    }
   });
 
   if (isLoading) {
@@ -174,10 +313,16 @@ function NoteView({ noteId }: { noteId: string }) {
           <CardContent className="p-8">
             <div className="space-y-4">
               <Skeleton className="h-8 w-3/4" />
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+              </div>
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
               <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-4/5" />
             </div>
           </CardContent>
         </Card>
@@ -212,190 +357,14 @@ function NoteView({ noteId }: { noteId: string }) {
     );
   }
 
-  const wordCount = eventData.content.split(/\s+/).length;
-  const readingTime = Math.max(1, Math.ceil(wordCount / 200));
-
-  return (
-    <div className="container mx-auto py-8 max-w-4xl">
-      <div className="mb-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          Zurück zum Blog
-        </Link>
-      </div>
-
-      <div className="grid gap-8 lg:grid-cols-3">
-        {/* Main Content */}
-        <div className="lg:col-span-2">
-          <Card>
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                {/* Author & Metadata */}
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
-                      <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
-                        {author?.name?.charAt(0) || '?'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold">
-                          {authorData?.metadata?.name || author?.name || 'Unknown'}
-                        </h3>
-                        {author && (
-                          <Badge variant="outline" className="text-xs">
-                            {author.role}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      {formatDistanceToNow(new Date(eventData.created_at * 1000), {
-                        addSuffix: true,
-                        locale: de
-                      })}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-4 h-4" />
-                      {readingTime} Min. Lesezeit
-                    </div>
-                  </div>
-                </div>
-
-                {/* Note Content */}
-                <div className="prose prose-slate dark:prose-invert max-w-none">
-                  <NoteContent event={eventData} />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Comments */}
-          <div className="mt-8">
-            <CommentsSection
-              root={eventData}
-              title="Kommentare"
-              emptyStateMessage="Noch keine Kommentare"
-              emptyStateSubtitle="Sei der Erste, der einen Kommentar hinterlässt!"
-            />
-          </div>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Author Card */}
-          <Card>
-            <CardHeader>
-              <h3 className="heading-sans text-lg flex items-center gap-2">
-                <User className="w-5 h-5 text-sunset-orange" />
-                Autor
-              </h3>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-16 w-16">
-                    <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
-                    <AvatarFallback className="bg-sand-beige text-ocean-blue font-bold text-lg">
-                      {author?.name?.charAt(0) || '?'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <h4 className="font-semibold">
-                      {authorData?.metadata?.name || author?.name || 'Unknown'}
-                    </h4>
-                    {author && (
-                      <Badge variant="outline" className="mt-1">
-                        {author.role}
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-
-                {author?.bio && (
-                  <p className="text-sm text-muted-foreground">
-                    {author.bio}
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Actions */}
-          <Card>
-            <CardHeader>
-              <h3 className="heading-sans text-lg">Aktionen</h3>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
-              <ZapButton>
-                <Button variant="outline" className="w-full gap-2">
-                  <Zap className="w-4 h-4" />
-                  Zap diesen Artikel
-                </Button>
-              </ZapButton>
-
-              <Button variant="outline" className="w-full gap-2">
-                <MessageSquare className="w-4 h-4" />
-                Kommentar schreiben
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
-  );
+  return <FullEventView eventData={eventData} noteId={noteId} />;
 }
 
-// Event View Component
 function EventView({ eventData }: { eventData: any }) {
-  // TODO: Implement event view
-  return (
-    <div className="container mx-auto py-8 max-w-4xl">
-      <div className="mb-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          Zurück zum Blog
-        </Link>
-      </div>
-
-      <Card>
-        <CardContent className="p-8 text-center">
-          <h2 className="text-xl font-semibold mb-4">Event View</h2>
-          <p className="text-muted-foreground">
-            Die Anzeige von Events wird in Kürze implementiert.
-          </p>
-          <p className="text-sm text-muted-foreground mt-2">
-            Event ID: {eventData.id}
-          </p>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-// Addressable Event View Component
-function AddressableView({ addrData }: { addrData: any }) {
   const { nostr } = useNostr();
-  const ZapButton = useZapDialog();
-  const { data: authorData } = useAuthor(addrData.pubkey);
-  const author = AUTHORS.find(a => {
-    try {
-      const { data } = nip19.decode(a.npub);
-      return data === addrData.pubkey;
-    } catch {
-      return false;
-    }
-  });
 
-  // Fetch the actual long-form content
-  const { data: eventData, isLoading, error } = useQuery({
-    queryKey: ['long-form', addrData.kind, addrData.pubkey, addrData.identifier],
+  const { data: fullEventData, isLoading, error } = useQuery({
+    queryKey: ['event', eventData.id],
     queryFn: async (context) => {
       const signal = AbortSignal.any([
         context.signal,
@@ -405,16 +374,14 @@ function AddressableView({ addrData }: { addrData: any }) {
       try {
         const events = await nostr.query([
           {
-            kinds: [addrData.kind],
-            authors: [addrData.pubkey],
-            '#d': [addrData.identifier],
+            ids: [eventData.id],
             limit: 1
           }
         ], { signal });
 
         return events[0] || null;
       } catch (error) {
-        console.error('Error fetching long-form content:', error);
+        console.error('Error fetching event:', error);
         return null;
       }
     },
@@ -434,17 +401,117 @@ function AddressableView({ addrData }: { addrData: any }) {
 
         <Card>
           <CardContent className="p-8">
-            <div className="space-y-6">
+            <div className="space-y-4">
               <Skeleton className="h-8 w-3/4" />
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+              </div>
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-4/5" />
-                <Skeleton className="h-4 w-5/6" />
-                <Skeleton className="h-4 w-3/4" />
-              </div>
+              <Skeleton className="h-4 w-full" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (error || !fullEventData) {
+    return (
+      <div className="container mx-auto py-8 max-w-4xl">
+        <div className="mb-6">
+          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Zurück zum Blog
+          </Link>
+        </div>
+
+        <Card>
+          <CardContent className="p-8 text-center">
+            <div className="space-y-4">
+              <h2 className="text-2xl font-bold text-ocean-blue">Event nicht gefunden</h2>
+              <p className="text-muted-foreground">
+                Der gesuchte Event konnte nicht gefunden werden.
+              </p>
+              <Button variant="outline" onClick={() => window.location.href = '/'}>
+                Zurück zum Blog
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return <FullEventView eventData={fullEventData} noteId={eventData.id} />;
+}
+
+function AddressableView({ addrData }: { addrData: any }) {
+  const { nostr } = useNostr();
+
+  const { data: eventData, isLoading, error } = useQuery({
+    queryKey: ['article', addrData.kind, addrData.pubkey, addrData.identifier],
+    queryFn: async (context) => {
+      const signal = AbortSignal.any([
+        context.signal,
+        AbortSignal.timeout(10000)
+      ]);
+
+      try {
+        const events = await nostr.query([
+          {
+            kinds: [addrData.kind],
+            authors: [addrData.pubkey],
+            '#d': [addrData.identifier],
+            limit: 1
+          }
+        ], { signal });
+
+        return events[0] || null;
+      } catch (error) {
+        console.error('Error fetching article:', error);
+        return null;
+      }
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: 2
+  });
+
+  const { data: authorData } = useAuthor(eventData?.pubkey || '');
+  const author = AUTHORS.find(a => {
+    try {
+      const { data } = nip19.decode(a.npub);
+      return data === eventData?.pubkey;
+    } catch {
+      return false;
+    }
+  });
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto py-8 max-w-4xl">
+        <div className="mb-6">
+          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Zurück zum Blog
+          </Link>
+        </div>
+
+        <Card>
+          <CardContent className="p-8">
+            <div className="space-y-4">
+              <Skeleton className="h-12 w-3/4" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-4/5" />
+              <Skeleton className="h-32 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
             </div>
           </CardContent>
         </Card>
@@ -469,11 +536,6 @@ function AddressableView({ addrData }: { addrData: any }) {
               <p className="text-muted-foreground">
                 Der gesuchte Artikel konnte nicht gefunden werden.
               </p>
-              <div className="text-sm text-muted-foreground">
-                <p>Kind: {addrData.kind}</p>
-                <p>Author: {addrData.pubkey?.slice(0, 8)}...</p>
-                <p>Identifier: {addrData.identifier}</p>
-              </div>
               <Button variant="outline" onClick={() => window.location.href = '/'}>
                 Zurück zum Blog
               </Button>
@@ -484,23 +546,12 @@ function AddressableView({ addrData }: { addrData: any }) {
     );
   }
 
-  // Extract metadata from tags
-  const title = eventData.tags.find(tag => tag[0] === 'title')?.[1] || 'Unbekannter Titel';
-  const summary = eventData.tags.find(tag => tag[0] === 'summary')?.[1] || '';
-  const image = eventData.tags.find(tag => tag[0] === 'image')?.[1];
-  const publishedAt = eventData.tags.find(tag => tag[0] === 'published_at')?.[1] ?
-    parseInt(eventData.tags.find(tag => tag[0] === 'published_at')?.[1]!) * 1000 :
-    eventData.created_at * 1000;
-
-  // Calculate reading time
+  const title = eventData.tags.find((tag: string[]) => tag[0] === 'title')?.[1] || 'Unbenannter Artikel';
+  const summary = eventData.tags.find((tag: string[]) => tag[0] === 'summary')?.[1] || '';
+  const image = eventData.tags.find((tag: string[]) => tag[0] === 'image')?.[1];
+  const publishedAt = eventData.tags.find((tag: string[]) => tag[0] === 'published_at')?.[1] || eventData.created_at;
   const wordCount = eventData.content.split(/\s+/).length;
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
-
-  // Extract tags for display
-  const tags = eventData.tags
-    .filter(tag => tag[0] === 't')
-    .map(tag => tag[1])
-    .slice(0, 5);
 
   return (
     <div className="container mx-auto py-8 max-w-4xl">
@@ -511,169 +562,99 @@ function AddressableView({ addrData }: { addrData: any }) {
         </Link>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-3">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Article Header */}
-          <Card>
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                {/* Title */}
-                <h1 className="heading-serif text-3xl md:text-4xl text-ocean-blue dark:text-wave-foam leading-tight">
-                  {title}
-                </h1>
+      <Card>
+        <CardContent className="p-0">
+          {/* Header Image */}
+          {image && (
+            <div className="w-full h-64 bg-gray-200 dark:bg-gray-800 overflow-hidden">
+              <img
+                src={image}
+                alt={title}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
 
-                {/* Author & Metadata */}
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
-                      <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
-                        {author?.name?.charAt(0) || '?'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-lg">
-                          {authorData?.metadata?.name || author?.name || 'Unknown'}
-                        </h3>
-                        {author && (
-                          <Badge variant="outline" className="text-xs">
-                            {author.role}
-                          </Badge>
-                        )}
-                      </div>
-                      {author?.bio && (
-                        <p className="text-sm text-muted-foreground">
-                          {author.bio}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+          <div className="p-8">
+            {/* Article Header */}
+            <div className="mb-8">
+              <h1 className="text-4xl font-bold mb-4 text-gray-900 dark:text-gray-100">
+                {title}
+              </h1>
 
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      {formatDistanceToNow(new Date(publishedAt), {
-                        addSuffix: true,
-                        locale: de
-                      })}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-4 h-4" />
-                      {readingTime} Min. Lesezeit
-                    </div>
-                  </div>
-                </div>
-
-                {/* Featured Image */}
-                {image && (
-                  <div className="rounded-xl overflow-hidden">
-                    <img
-                      src={image}
-                      alt={title}
-                      className="w-full h-64 md:h-96 object-cover"
-                    />
-                  </div>
-                )}
-
-                {/* Summary */}
-                {summary && (
-                  <div className="bg-sand-beige/50 dark:bg-ocean-blue/10 p-4 rounded-lg">
-                    <p className="text-sm italic text-muted-foreground">
-                      {summary}
-                    </p>
-                  </div>
-                )}
-
-                {/* Tags */}
-                {tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {tags.map(tag => (
-                      <Badge key={tag} variant="secondary" className="bg-sand-beige text-ocean-blue border-none">
-                        #{tag}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Article Content */}
-          <Card>
-            <CardContent className="p-6">
-              <div className="prose prose-slate dark:prose-invert max-w-none">
-                <NoteContent event={eventData} />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Author Card */}
-          <Card>
-            <CardHeader>
-              <h3 className="heading-sans text-lg flex items-center gap-2">
-                <User className="w-5 h-5 text-sunset-orange" />
-                Autor
-              </h3>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="space-y-4">
+              {/* Author & Metadata */}
+              <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
                 <div className="flex items-center gap-3">
-                  <Avatar className="h-16 w-16">
+                  <Avatar className="h-12 w-12">
                     <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
-                    <AvatarFallback className="bg-sand-beige text-ocean-blue font-bold text-lg">
+                    <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
                       {author?.name?.charAt(0) || '?'}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <h4 className="font-semibold">
-                      {authorData?.metadata?.name || author?.name || 'Unknown'}
-                    </h4>
-                    {author && (
-                      <Badge variant="outline" className="mt-1">
-                        {author.role}
-                      </Badge>
-                    )}
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold">
+                        {authorData?.metadata?.name || author?.name || 'Unknown'}
+                      </h3>
+                      {author && (
+                        <Badge variant="outline" className="text-xs">
+                          {author.role}
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {formatDistanceToNow(new Date(publishedAt * 1000), {
+                        addSuffix: true,
+                        locale: de
+                      })}
+                    </p>
                   </div>
                 </div>
 
-                {author?.bio && (
-                  <p className="text-sm text-muted-foreground">
-                    {author.bio}
-                  </p>
-                )}
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-1">
+                    <Clock className="w-4 h-4" />
+                    {readingTime} Min. Lesezeit
+                  </div>
+                </div>
               </div>
-            </CardContent>
-          </Card>
 
-          {/* Actions */}
-          <Card>
-            <CardHeader>
-              <h3 className="heading-sans text-lg">Aktionen</h3>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
-              <ZapButton>
-                <Button variant="outline" className="w-full gap-2">
-                  <Zap className="w-4 h-4" />
-                  Zap diese Note
-                </Button>
-              </ZapButton>
+              {/* Summary */}
+              {summary && (
+                <div className="mb-8 p-6 bg-sand-beige/20 dark:bg-sand-beige/10 rounded-lg">
+                  <p className="text-lg text-muted-foreground italic">
+                    {summary}
+                  </p>
+                </div>
+              )}
+            </div>
 
-              <Button variant="outline" className="w-full gap-2">
-                <MessageSquare className="w-4 h-4" />
-                Kommentar schreiben
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+            {/* Article Content */}
+            <div className="prose prose-slate dark:prose-invert max-w-none mb-8">
+              <NoteContent event={eventData} />
+            </div>
+
+            {/* Tags */}
+            {eventData.tags.filter((tag: string[]) => tag[0] === 't').length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold mb-3">Tags</h3>
+                <div className="flex flex-wrap gap-2">
+                  {eventData.tags
+                    .filter((tag: string[]) => tag[0] === 't')
+                    .map((tag: string[], index: number) => (
+                      <Badge key={index} variant="secondary">
+                        #{tag[1]}
+                      </Badge>
+                    ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Comments Section */}
-      <div className="mt-12">
+      <div className="mt-8">
         <CommentsSection
           root={eventData}
           title="Kommentare"

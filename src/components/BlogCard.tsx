@@ -23,25 +23,30 @@ export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
   const isFeatured = variant === 'featured';
 
   const handleCardClick = () => {
-    // Create NIP-19 identifier for the event
+    // Create appropriate NIP-19 identifier for the event
     try {
-      const naddr = nip19.naddrEncode({
-        kind: post.kind,
-        pubkey: post.pubkey,
-        identifier: post.tags.find(tag => tag[0] === 'd')?.[1] || post.id.slice(0, 8),
-        relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
-      });
-
-      // Navigate to the post
-      navigate(`/${naddr}`);
+      // For kind:1 text notes and regular events, use nevent1
+      // For addressable events (kind:30000+), use naddr1
+      if (post.kind >= 30000 && post.kind < 40000) {
+        const naddr = nip19.naddrEncode({
+          kind: post.kind,
+          pubkey: post.pubkey,
+          identifier: post.tags.find(tag => tag[0] === 'd')?.[1] || post.id.slice(0, 8),
+          relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
+        });
+        navigate(`/${naddr}`);
+      } else {
+        // For regular events like kind:1, use nevent1
+        const nevent = nip19.neventEncode({
+          id: post.id,
+          relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
+        });
+        navigate(`/${nevent}`);
+      }
     } catch (error) {
-      console.error('Failed to create naddr:', error);
-      // Fallback: navigate to event ID
-      const nevent = nip19.neventEncode({
-        id: post.id,
-        relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
-      });
-      navigate(`/${nevent}`);
+      console.error('Failed to create NIP-19 identifier:', error);
+      // Ultimate fallback: navigate with raw event ID
+      navigate(`/note1${nip19.npubEncode(post.id).slice(5)}`);
     }
   };
 

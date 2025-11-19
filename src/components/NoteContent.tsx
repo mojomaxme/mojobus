@@ -13,49 +13,99 @@ interface NoteContentProps {
 
 /** Parses content of text note events so that URLs and hashtags are linkified. */
 export function NoteContent({
-  event, 
-  className, 
-}: NoteContentProps) {  
+  event,
+  className,
+}: NoteContentProps) {
   // Process the content to render mentions, links, etc.
   const content = useMemo(() => {
     const text = event.content;
-    
+
     // Regex to find URLs, Nostr references, and hashtags
     const regex = /(https?:\/\/[^\s]+)|nostr:(npub1|note1|nprofile1|nevent1)([023456789acdefghjklmnpqrstuvwxyz]+)|(#\w+)/g;
-    
+
     const parts: React.ReactNode[] = [];
     let lastIndex = 0;
     let match: RegExpExecArray | null;
     let keyCounter = 0;
-    
+
     while ((match = regex.exec(text)) !== null) {
       const [fullMatch, url, nostrPrefix, nostrData, hashtag] = match;
       const index = match.index;
-      
+
       // Add text before this match
       if (index > lastIndex) {
         parts.push(text.substring(lastIndex, index));
       }
-      
+
       if (url) {
-        // Handle URLs
-        parts.push(
-          <a 
-            key={`url-${keyCounter++}`}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
-          >
-            {url}
-          </a>
-        );
+        // Check if URL is an image
+        const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.avif'];
+        const videoExtensions = ['.mp4', '.webm', '.ogg', '.mov', '.avi'];
+        const isImage = imageExtensions.some(ext => url.toLowerCase().includes(ext));
+        const isVideo = videoExtensions.some(ext => url.toLowerCase().includes(ext));
+
+        if (isImage) {
+          // Render images directly
+          parts.push(
+            <div key={`img-${keyCounter++}`} className="my-4">
+              <img
+                src={url}
+                alt="Bild aus dem Beitrag"
+                className="max-w-full h-auto rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+                loading="lazy"
+              />
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-muted-foreground hover:text-blue-500 mt-1 block"
+              >
+                {url}
+              </a>
+            </div>
+          );
+        } else if (isVideo) {
+          // Render videos directly
+          parts.push(
+            <div key={`video-${keyCounter++}`} className="my-4">
+              <video
+                src={url}
+                controls
+                className="max-w-full h-auto rounded-lg shadow-md"
+                loading="lazy"
+              >
+                Ihr Browser unterstützt dieses Videoformat nicht.
+              </video>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-muted-foreground hover:text-blue-500 mt-1 block"
+              >
+                {url}
+              </a>
+            </div>
+          );
+        } else {
+          // Handle regular URLs
+          parts.push(
+            <a
+              key={`url-${keyCounter++}`}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-500 hover:underline"
+            >
+              {url}
+            </a>
+          );
+        }
       } else if (nostrPrefix && nostrData) {
         // Handle Nostr references
         try {
           const nostrId = `${nostrPrefix}${nostrData}`;
           const decoded = nip19.decode(nostrId);
-          
+
           if (decoded.type === 'npub') {
             const pubkey = decoded.data;
             parts.push(
@@ -64,7 +114,7 @@ export function NoteContent({
           } else {
             // For other types, just show as a link
             parts.push(
-              <Link 
+              <Link
                 key={`nostr-${keyCounter++}`}
                 to={`/${nostrId}`}
                 className="text-blue-500 hover:underline"
@@ -81,7 +131,7 @@ export function NoteContent({
         // Handle hashtags
         const tag = hashtag.slice(1); // Remove the #
         parts.push(
-          <Link 
+          <Link
             key={`hashtag-${keyCounter++}`}
             to={`/t/${tag}`}
             className="text-blue-500 hover:underline"
@@ -90,20 +140,20 @@ export function NoteContent({
           </Link>
         );
       }
-      
+
       lastIndex = index + fullMatch.length;
     }
-    
+
     // Add any remaining text
     if (lastIndex < text.length) {
       parts.push(text.substring(lastIndex));
     }
-    
+
     // If no special content was found, just use the plain text
     if (parts.length === 0) {
       parts.push(text);
     }
-    
+
     return parts;
   }, [event]);
 
@@ -122,12 +172,12 @@ function NostrMention({ pubkey }: { pubkey: string }) {
   const displayName = author.data?.metadata?.name ?? genUserName(pubkey);
 
   return (
-    <Link 
+    <Link
       to={`/${npub}`}
       className={cn(
         "font-medium hover:underline",
-        hasRealName 
-          ? "text-blue-500" 
+        hasRealName
+          ? "text-blue-500"
           : "text-gray-500 hover:text-gray-700"
       )}
     >

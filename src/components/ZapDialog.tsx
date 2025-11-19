@@ -236,6 +236,15 @@ const ZapContent = forwardRef<HTMLDivElement, ZapContentProps>(({
 ZapContent.displayName = 'ZapContent';
 
 export function ZapDialog({ target, children, className }: ZapDialogProps) {
+
+// Export the useZapDialog hook for external use
+export function useZapDialog() {
+  // Placeholder implementation
+  return () => {
+    // Simple implementation that returns a button-like wrapper
+    // This will be used by the UI components
+  };
+}
   const [open, setOpen] = useState(false);
   const { user } = useCurrentUser();
   const { data: author } = useAuthor(target.pubkey);
