@@ -15,6 +15,8 @@ import { formatDistanceToNow } from "date-fns";
 import { de } from "date-fns/locale";
 
 import { CommentsSection } from "@/components/comments/CommentsSection";
+import { VanlifeNavigation } from '@/components/VanlifeNavigation';
+import { VanlifeFooter } from '@/components/VanlifeFooter';
 import NotFound from "./NotFound";
 import { AUTHORS } from "@/config/authors";
 
@@ -49,8 +51,8 @@ function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }
   });
 
   const rawTitle = eventData.tags.find((tag: string[]) => tag[0] === 'title')?.[1] ||
-                   eventData.content.split('\n')[0]?.replace(/^#\s*/, '') ||
-                   'Vanlife Abenteuer';
+    eventData.content.split('\n')[0]?.replace(/^#\s*/, '') ||
+    'Vanlife Abenteuer';
 
   const title = cleanText(rawTitle);
   const summary = cleanText(eventData.tags.find((tag: string[]) => tag[0] === 'summary')?.[1] || '');
@@ -63,143 +65,149 @@ function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }
   const hasContentImages = !image && (
     eventData.content.includes('http') &&
     (eventData.content.includes('.jpg') ||
-     eventData.content.includes('.png') ||
-     eventData.content.includes('.gif') ||
-     eventData.content.includes('.webp'))
+      eventData.content.includes('.png') ||
+      eventData.content.includes('.gif') ||
+      eventData.content.includes('.webp'))
   );
 
   return (
-    <div className="container mx-auto py-8 max-w-4xl">
-      <div className="mb-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          Zurück zum Blog
-        </Link>
-      </div>
+    <div className="min-h-screen bg-background">
+      <VanlifeNavigation />
+      <main className="section-padding">
+        <div className="content-max-width">
+          <div className="mb-6">
+            <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Zurück zum Blog
+            </Link>
+          </div>
 
-      <Card>
-        <CardContent className="p-0">
-          {/* Header Image */}
-          {(image || hasContentImages) && (
-            <div className="w-full h-64 md:h-96 bg-gradient-to-br from-ocean-blue to-sunset-gradient relative overflow-hidden">
-              {image ? (
-                <img
-                  src={image}
-                  alt={title}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center text-white p-8">
-                    <h2 className="text-3xl md:text-4xl font-bold mb-4">{title}</h2>
-                    <p className="text-lg opacity-90">Vanlife Abenteuer am Meer</p>
-                  </div>
+          <Card>
+            <CardContent className="p-0">
+              {/* Header Image */}
+              {(image || hasContentImages) && (
+                <div className="w-full h-64 md:h-96 bg-gradient-to-br from-ocean-blue to-sunset-gradient relative overflow-hidden">
+                  {image ? (
+                    <img
+                      src={image}
+                      alt={title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center text-white p-8">
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">{title}</h2>
+                        <p className="text-lg opacity-90">Vanlife Abenteuer am Meer</p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-            </div>
-          )}
 
-          <div className="p-8">
-            {/* Article Header */}
-            <div className="mb-8">
-              <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-gray-100 leading-tight">
-                {title}
-              </h1>
+              <div className="p-8">
+                {/* Article Header */}
+                <div className="mb-8">
+                  <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-gray-100 leading-tight">
+                    {title}
+                  </h1>
 
-              {/* Author & Metadata */}
-              <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-12 w-12">
-                    <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
-                    <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
-                      {author?.name?.charAt(0) || authorData?.metadata?.name?.charAt(0) || '?'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">
-                        {authorData?.metadata?.name || author?.name || 'Mojobus'}
-                      </h3>
-                      {author && (
-                        <Badge variant="outline" className="text-xs">
-                          {author.role}
-                        </Badge>
-                      )}
+                  {/* Author & Metadata */}
+                  <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-12 w-12">
+                        <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
+                        <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
+                          {author?.name?.charAt(0) || authorData?.metadata?.name?.charAt(0) || '?'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold">
+                            {authorData?.metadata?.name || author?.name || 'Mojobus'}
+                          </h3>
+                          {author && (
+                            <Badge variant="outline" className="text-xs">
+                              {author.role}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {formatDistanceToNow(new Date(publishedAt * 1000), {
+                            addSuffix: true,
+                            locale: de
+                          })}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {formatDistanceToNow(new Date(publishedAt * 1000), {
-                        addSuffix: true,
-                        locale: de
-                      })}
-                    </p>
+
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        {readingTime} Min. Lesezeit
+                      </div>
+                      <Badge variant="secondary" className="bg-sand-beige text-ocean-blue border-none">
+                        {eventData.kind === 1 ? 'Note' : `Kind ${eventData.kind}`}
+                      </Badge>
+                    </div>
                   </div>
+
+                  {/* Summary */}
+                  {summary && (
+                    <div className="mb-8 p-6 bg-sand-beige/20 dark:bg-sand-beige/10 rounded-lg">
+                      <p className="text-lg text-muted-foreground italic">
+                        {summary}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" />
-                    {readingTime} Min. Lesezeit
-                  </div>
-                  <Badge variant="secondary" className="bg-sand-beige text-ocean-blue border-none">
-                    {eventData.kind === 1 ? 'Note' : `Kind ${eventData.kind}`}
-                  </Badge>
+                {/* Article Content */}
+                <div className="prose prose-slate dark:prose-invert max-w-none mb-8">
+                  <NoteContent
+                    event={eventData}
+                    className="text-base leading-relaxed"
+                  />
                 </div>
-              </div>
 
-              {/* Summary */}
-              {summary && (
-                <div className="mb-8 p-6 bg-sand-beige/20 dark:bg-sand-beige/10 rounded-lg">
-                  <p className="text-lg text-muted-foreground italic">
-                    {summary}
+                {/* Tags */}
+                {eventData.tags.filter((tag: string[]) => tag[0] === 't').length > 0 && (
+                  <div className="mb-8">
+                    <h3 className="text-lg font-semibold mb-3">Tags</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {eventData.tags
+                        .filter((tag: string[]) => tag[0] === 't')
+                        .map((tag: string[], index: number) => (
+                          <Badge key={index} variant="secondary">
+                            #{tag[1]}
+                          </Badge>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Event ID for reference */}
+                <div className="mt-8 pt-8 border-t border-border">
+                  <p className="text-xs text-muted-foreground">
+                    Event ID: {noteId}
                   </p>
                 </div>
-              )}
-            </div>
-
-            {/* Article Content */}
-            <div className="prose prose-slate dark:prose-invert max-w-none mb-8">
-              <NoteContent
-                event={eventData}
-                className="text-base leading-relaxed"
-              />
-            </div>
-
-            {/* Tags */}
-            {eventData.tags.filter((tag: string[]) => tag[0] === 't').length > 0 && (
-              <div className="mb-8">
-                <h3 className="text-lg font-semibold mb-3">Tags</h3>
-                <div className="flex flex-wrap gap-2">
-                  {eventData.tags
-                    .filter((tag: string[]) => tag[0] === 't')
-                    .map((tag: string[], index: number) => (
-                      <Badge key={index} variant="secondary">
-                        #{tag[1]}
-                      </Badge>
-                    ))}
-                </div>
               </div>
-            )}
+            </CardContent>
+          </Card>
 
-            {/* Event ID for reference */}
-            <div className="mt-8 pt-8 border-t border-border">
-              <p className="text-xs text-muted-foreground">
-                Event ID: {noteId}
-              </p>
-            </div>
+          {/* Comments Section */}
+          <div className="mt-8">
+            <CommentsSection
+              root={eventData}
+              title="Kommentare"
+              emptyStateMessage="Noch keine Kommentare"
+              emptyStateSubtitle="Sei der Erste, der einen Kommentar hinterlässt!"
+            />
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Comments Section */}
-      <div className="mt-8">
-        <CommentsSection
-          root={eventData}
-          title="Kommentare"
-          emptyStateMessage="Noch keine Kommentare"
-          emptyStateSubtitle="Sei der Erste, der einen Kommentar hinterlässt!"
-        />
-      </div>
+        </div>
+      </main>
+      <VanlifeFooter />
     </div>
   );
 }
@@ -249,42 +257,48 @@ function ProfileView({ pubkey }: { pubkey: string }) {
   });
 
   return (
-    <div className="container mx-auto py-8 max-w-4xl">
-      <div className="mb-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          Zurück zum Blog
-        </Link>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-4">
-            <Avatar className="h-20 w-20">
-              <AvatarImage src={metadata?.picture} alt={metadata?.name} />
-              <AvatarFallback className="text-2xl">
-                {metadata?.name?.charAt(0) || "?"}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h1 className="text-2xl font-bold">{metadata?.name || "Unknown"}</h1>
-              {author && (
-                <Badge variant="outline" className="mt-1">
-                  {author.role}
-                </Badge>
-              )}
-              <p className="text-muted-foreground mt-2">{metadata?.about}</p>
-            </div>
+    <div className="min-h-screen bg-background">
+      <VanlifeNavigation />
+      <main className="section-padding">
+        <div className="content-max-width">
+          <div className="mb-6">
+            <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Zurück zum Blog
+            </Link>
           </div>
-        </CardHeader>
-        <CardContent>
-          {author?.bio && (
-            <div className="prose prose-slate dark:prose-invert max-w-none">
-              <p>{author.bio}</p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-4">
+                <Avatar className="h-20 w-20">
+                  <AvatarImage src={metadata?.picture} alt={metadata?.name} />
+                  <AvatarFallback className="text-2xl">
+                    {metadata?.name?.charAt(0) || "?"}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h1 className="text-2xl font-bold">{metadata?.name || "Unknown"}</h1>
+                  {author && (
+                    <Badge variant="outline" className="mt-1">
+                      {author.role}
+                    </Badge>
+                  )}
+                  <p className="text-muted-foreground mt-2">{metadata?.about}</p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {author?.bio && (
+                <div className="prose prose-slate dark:prose-invert max-w-none">
+                  <p>{author.bio}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+      <VanlifeFooter />
     </div>
   );
 }
@@ -320,58 +334,70 @@ function NoteView({ noteId }: { noteId: string }) {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-8 max-w-4xl">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Zurück zum Blog
-          </Link>
-        </div>
-
-        <Card>
-          <CardContent className="p-8">
-            <div className="space-y-4">
-              <Skeleton className="h-8 w-3/4" />
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-10 w-10 rounded-full" />
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-3 w-16" />
-                </div>
-              </div>
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-4 w-full" />
+      <div className="min-h-screen bg-background">
+        <VanlifeNavigation />
+        <main className="section-padding">
+          <div className="content-max-width">
+            <div className="mb-6">
+              <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+                <ArrowLeft className="w-4 h-4" />
+                Zurück zum Blog
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+
+            <Card>
+              <CardContent className="p-8">
+                <div className="space-y-4">
+                  <Skeleton className="h-8 w-3/4" />
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <Skeleton className="h-4 w-full" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+        <VanlifeFooter />
       </div>
     );
   }
 
   if (error || !eventData) {
     return (
-      <div className="container mx-auto py-8 max-w-4xl">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Zurück zum Blog
-          </Link>
-        </div>
-
-        <Card>
-          <CardContent className="p-8 text-center">
-            <div className="space-y-4">
-              <h2 className="text-2xl font-bold text-ocean-blue">Note nicht gefunden</h2>
-              <p className="text-muted-foreground">
-                Der gesuchte Note konnte nicht gefunden werden.
-              </p>
-              <Button variant="outline" onClick={() => window.location.href = '/'}>
+      <div className="min-h-screen bg-background">
+        <VanlifeNavigation />
+        <main className="section-padding">
+          <div className="content-max-width">
+            <div className="mb-6">
+              <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+                <ArrowLeft className="w-4 h-4" />
                 Zurück zum Blog
-              </Button>
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+
+            <Card>
+              <CardContent className="p-8 text-center">
+                <div className="space-y-4">
+                  <h2 className="text-2xl font-bold text-ocean-blue">Note nicht gefunden</h2>
+                  <p className="text-muted-foreground">
+                    Der gesuchte Note konnte nicht gefunden werden.
+                  </p>
+                  <Button variant="outline" onClick={() => window.location.href = '/'}>
+                    Zurück zum Blog
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+        <VanlifeFooter />
       </div>
     );
   }
@@ -410,58 +436,70 @@ function EventView({ eventData }: { eventData: any }) {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-8 max-w-4xl">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Zurück zum Blog
-          </Link>
-        </div>
-
-        <Card>
-          <CardContent className="p-8">
-            <div className="space-y-4">
-              <Skeleton className="h-8 w-3/4" />
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-10 w-10 rounded-full" />
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-3 w-16" />
-                </div>
-              </div>
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-4 w-full" />
+      <div className="min-h-screen bg-background">
+        <VanlifeNavigation />
+        <main className="section-padding">
+          <div className="content-max-width">
+            <div className="mb-6">
+              <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+                <ArrowLeft className="w-4 h-4" />
+                Zurück zum Blog
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+
+            <Card>
+              <CardContent className="p-8">
+                <div className="space-y-4">
+                  <Skeleton className="h-8 w-3/4" />
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <Skeleton className="h-4 w-full" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+        <VanlifeFooter />
       </div>
     );
   }
 
   if (error || !fullEventData) {
     return (
-      <div className="container mx-auto py-8 max-w-4xl">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Zurück zum Blog
-          </Link>
-        </div>
-
-        <Card>
-          <CardContent className="p-8 text-center">
-            <div className="space-y-4">
-              <h2 className="text-2xl font-bold text-ocean-blue">Event nicht gefunden</h2>
-              <p className="text-muted-foreground">
-                Der gesuchte Event konnte nicht gefunden werden.
-              </p>
-              <Button variant="outline" onClick={() => window.location.href = '/'}>
+      <div className="min-h-screen bg-background">
+        <VanlifeNavigation />
+        <main className="section-padding">
+          <div className="content-max-width">
+            <div className="mb-6">
+              <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+                <ArrowLeft className="w-4 h-4" />
                 Zurück zum Blog
-              </Button>
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+
+            <Card>
+              <CardContent className="p-8 text-center">
+                <div className="space-y-4">
+                  <h2 className="text-2xl font-bold text-ocean-blue">Event nicht gefunden</h2>
+                  <p className="text-muted-foreground">
+                    Der gesuchte Event konnte nicht gefunden werden.
+                  </p>
+                  <Button variant="outline" onClick={() => window.location.href = '/'}>
+                    Zurück zum Blog
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+        <VanlifeFooter />
       </div>
     );
   }
@@ -512,175 +550,228 @@ function AddressableView({ addrData }: { addrData: any }) {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-8 max-w-4xl">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Zurück zum Blog
-          </Link>
-        </div>
-
-        <Card>
-          <CardContent className="p-8">
-            <div className="space-y-4">
-              <Skeleton className="h-12 w-3/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-4/5" />
-              <Skeleton className="h-32 w-full" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
+      <div className="min-h-screen bg-background">
+        <VanlifeNavigation />
+        <main className="section-padding">
+          <div className="content-max-width">
+            <div className="mb-6">
+              <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+                <ArrowLeft className="w-4 h-4" />
+                Zurück zum Blog
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+
+            <Card>
+              <CardContent className="p-8">
+                <div className="space-y-4">
+                  <Skeleton className="h-12 w-3/4" />
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-5/6" />
+                  <Skeleton className="h-32 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-5/6" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+        <VanlifeFooter />
       </div>
     );
   }
 
   if (error || !eventData) {
     return (
-      <div className="container mx-auto py-8 max-w-4xl">
-        <div className="mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Zurück zum Blog
-          </Link>
-        </div>
-
-        <Card>
-          <CardContent className="p-8 text-center">
-            <div className="space-y-4">
-              <h2 className="text-2xl font-bold text-ocean-blue">Artikel nicht gefunden</h2>
-              <p className="text-muted-foreground">
-                Der gesuchte Artikel konnte nicht gefunden werden.
-              </p>
-              <Button variant="outline" onClick={() => window.location.href = '/'}>
+      <div className="min-h-screen bg-background">
+        <VanlifeNavigation />
+        <main className="section-padding">
+          <div className="content-max-width">
+            <div className="mb-6">
+              <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+                <ArrowLeft className="w-4 h-4" />
                 Zurück zum Blog
-              </Button>
+              </Link>
             </div>
-          </CardContent>
-        </Card>
+
+            <Card>
+              <CardContent className="p-8 text-center">
+                <div className="space-y-4">
+                  <h2 className="text-2xl font-bold text-ocean-blue">Artikel nicht gefunden</h2>
+                  <p className="text-muted-foreground">
+                    Der gesuchte Artikel konnte nicht gefunden werden.
+                  </p>
+                  <Button variant="outline" onClick={() => window.location.href = '/'}>
+                    Zurück zum Blog
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
+        <VanlifeFooter />
       </div>
     );
   }
 
-  const title = eventData.tags.find((tag: string[]) => tag[0] === 'title')?.[1] || 'Unbenannter Artikel';
-  const summary = eventData.tags.find((tag: string[]) => tag[0] === 'summary')?.[1] || '';
+  const rawTitle = eventData.tags.find((tag: string[]) => tag[0] === 'title')?.[1] || 'Unbenannter Artikel';
+  const title = cleanText(rawTitle);
+  const summary = cleanText(eventData.tags.find((tag: string[]) => tag[0] === 'summary')?.[1] || '');
   const image = eventData.tags.find((tag: string[]) => tag[0] === 'image')?.[1];
   const publishedAt = eventData.tags.find((tag: string[]) => tag[0] === 'published_at')?.[1] || eventData.created_at;
   const wordCount = eventData.content.split(/\s+/).length;
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
+  // Extract images from content if no image tag exists
+  const hasContentImages = !image && (
+    eventData.content.includes('http') &&
+    (eventData.content.includes('.jpg') ||
+      eventData.content.includes('.png') ||
+      eventData.content.includes('.gif') ||
+      eventData.content.includes('.webp'))
+  );
+
   return (
-    <div className="container mx-auto py-8 max-w-4xl">
-      <div className="mb-6">
-        <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          Zurück zum Blog
-        </Link>
-      </div>
+    <div className="min-h-screen bg-background">
+      <VanlifeNavigation />
+      <main className="section-padding">
+        <div className="content-max-width">
+          <div className="mb-6">
+            <Link to="/" className="inline-flex items-center gap-2 text-ocean-blue hover:text-sunset-orange transition-colors">
+              <ArrowLeft className="w-4 h-4" />
+              Zurück zum Blog
+            </Link>
+          </div>
 
-      <Card>
-        <CardContent className="p-0">
-          {/* Header Image */}
-          {image && (
-            <div className="w-full h-64 bg-gray-200 dark:bg-gray-800 overflow-hidden">
-              <img
-                src={image}
-                alt={title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          )}
-
-          <div className="p-8">
-            {/* Article Header */}
-            <div className="mb-8">
-              <h1 className="text-4xl font-bold mb-4 text-gray-900 dark:text-gray-100">
-                {title}
-              </h1>
-
-              {/* Author & Metadata */}
-              <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-12 w-12">
-                    <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
-                    <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
-                      {author?.name?.charAt(0) || '?'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">
-                        {authorData?.metadata?.name || author?.name || 'Unknown'}
-                      </h3>
-                      {author && (
-                        <Badge variant="outline" className="text-xs">
-                          {author.role}
-                        </Badge>
-                      )}
+          <Card>
+            <CardContent className="p-0">
+              {/* Header Image */}
+              {(image || hasContentImages) && (
+                <div className="w-full h-64 md:h-96 bg-gradient-to-br from-ocean-blue to-sunset-gradient relative overflow-hidden">
+                  {image ? (
+                    <img
+                      src={image}
+                      alt={title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="text-center text-white p-8">
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">{title}</h2>
+                        <p className="text-lg opacity-90">Vanlife Abenteuer am Meer</p>
+                      </div>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      {formatDistanceToNow(new Date(publishedAt * 1000), {
-                        addSuffix: true,
-                        locale: de
-                      })}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Clock className="w-4 h-4" />
-                    {readingTime} Min. Lesezeit
-                  </div>
-                </div>
-              </div>
-
-              {/* Summary */}
-              {summary && (
-                <div className="mb-8 p-6 bg-sand-beige/20 dark:bg-sand-beige/10 rounded-lg">
-                  <p className="text-lg text-muted-foreground italic">
-                    {summary}
-                  </p>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                 </div>
               )}
-            </div>
 
-            {/* Article Content */}
-            <div className="prose prose-slate dark:prose-invert max-w-none mb-8">
-              <NoteContent event={eventData} />
-            </div>
+              <div className="p-8">
+                {/* Article Header */}
+                <div className="mb-8">
+                  <h1 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-gray-100 leading-tight">
+                    {title}
+                  </h1>
 
-            {/* Tags */}
-            {eventData.tags.filter((tag: string[]) => tag[0] === 't').length > 0 && (
-              <div className="mb-8">
-                <h3 className="text-lg font-semibold mb-3">Tags</h3>
-                <div className="flex flex-wrap gap-2">
-                  {eventData.tags
-                    .filter((tag: string[]) => tag[0] === 't')
-                    .map((tag: string[], index: number) => (
-                      <Badge key={index} variant="secondary">
-                        #{tag[1]}
+                  {/* Author & Metadata */}
+                  <div className="flex items-center justify-between flex-wrap gap-4 mb-6">
+                    <div className="flex items-center gap-3">
+                      <Avatar className="h-12 w-12">
+                        <AvatarImage src={authorData?.metadata?.picture} alt={authorData?.metadata?.name} />
+                        <AvatarFallback className="bg-sand-beige text-ocean-blue font-semibold">
+                          {author?.name?.charAt(0) || authorData?.metadata?.name?.charAt(0) || '?'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold">
+                            {authorData?.metadata?.name || author?.name || 'Mojobus'}
+                          </h3>
+                          {author && (
+                            <Badge variant="outline" className="text-xs">
+                              {author.role}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {formatDistanceToNow(new Date(publishedAt * 1000), {
+                            addSuffix: true,
+                            locale: de
+                          })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        {readingTime} Min. Lesezeit
+                      </div>
+                      <Badge variant="secondary" className="bg-sand-beige text-ocean-blue border-none">
+                        {eventData.kind === 1 ? 'Note' : `Kind ${eventData.kind}`}
                       </Badge>
-                    ))}
+                    </div>
+                  </div>
+
+                  {/* Summary */}
+                  {summary && (
+                    <div className="mb-8 p-6 bg-sand-beige/20 dark:bg-sand-beige/10 rounded-lg">
+                      <p className="text-lg text-muted-foreground italic">
+                        {summary}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Article Content */}
+                <div className="prose prose-slate dark:prose-invert max-w-none mb-8">
+                  <NoteContent event={eventData} />
+                </div>
+
+                {/* Tags */}
+                {eventData.tags.filter((tag: string[]) => tag[0] === 't').length > 0 && (
+                  <div className="mb-8">
+                    <h3 className="text-lg font-semibold mb-3">Tags</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {eventData.tags
+                        .filter((tag: string[]) => tag[0] === 't')
+                        .map((tag: string[], index: number) => (
+                          <Badge key={index} variant="secondary">
+                            #{tag[1]}
+                          </Badge>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Event ID for reference */}
+                <div className="mt-8 pt-8 border-t border-border">
+                  <p className="text-xs text-muted-foreground">
+                    Event ID: {noteId}
+                  </p>
                 </div>
               </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
 
-      {/* Comments Section */}
-      <div className="mt-8">
-        <CommentsSection
-          root={eventData}
-          title="Kommentare"
-          emptyStateMessage="Noch keine Kommentare"
-          emptyStateSubtitle="Sei der Erste, der einen Kommentar hinterlässt!"
-        />
-      </div>
+          {/* Comments Section */}
+          <div className="mt-8">
+            <CommentsSection
+              root={eventData}
+              title="Kommentare"
+              emptyStateMessage="Noch keine Kommentare"
+              emptyStateSubtitle="Sei der Erste, der einen Kommentar hinterlässt!"
+            />
+          </div>
+        </div>
+      </main>
+      <VanlifeFooter />
     </div>
   );
 }
