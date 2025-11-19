@@ -18,6 +18,24 @@ import { CommentsSection } from "@/components/comments/CommentsSection";
 import NotFound from "./NotFound";
 import { AUTHORS } from "@/config/authors";
 
+// Function to clean Nostr URLs from text
+function cleanText(text: string): string {
+  if (!text) return text;
+
+  // Remove all Nostr URLs
+  const nostrUrlRegex = /(https?:\/\/[^\s]*(?:npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+)/gi;
+  let cleaned = text.replace(nostrUrlRegex, '');
+
+  // Remove standalone nostr: links
+  const nostrLinkRegex = /nostr:(npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+/gi;
+  cleaned = cleaned.replace(nostrLinkRegex, '');
+
+  // Clean up extra whitespace
+  cleaned = cleaned.replace(/\s+/g, ' ').trim();
+
+  return cleaned;
+}
+
 // Shared component for displaying full event content
 function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }) {
   const { data: authorData } = useAuthor(eventData.pubkey);
@@ -30,11 +48,12 @@ function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }
     }
   });
 
-  const title = eventData.tags.find((tag: string[]) => tag[0] === 'title')?.[1] ||
-                eventData.content.split('\n')[0]?.replace(/^#\s*/, '') ||
-                'Vanlife Abenteuer';
+  const rawTitle = eventData.tags.find((tag: string[]) => tag[0] === 'title')?.[1] ||
+                   eventData.content.split('\n')[0]?.replace(/^#\s*/, '') ||
+                   'Vanlife Abenteuer';
 
-  const summary = eventData.tags.find((tag: string[]) => tag[0] === 'summary')?.[1] || '';
+  const title = cleanText(rawTitle);
+  const summary = cleanText(eventData.tags.find((tag: string[]) => tag[0] === 'summary')?.[1] || '');
   const image = eventData.tags.find((tag: string[]) => tag[0] === 'image')?.[1];
   const publishedAt = eventData.tags.find((tag: string[]) => tag[0] === 'published_at')?.[1] || eventData.created_at;
   const wordCount = eventData.content.split(/\s+/).length;

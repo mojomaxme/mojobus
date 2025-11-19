@@ -22,6 +22,16 @@ export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
 
   const isFeatured = variant === 'featured';
 
+  // Function to clean Nostr URLs from text
+  const cleanText = (text: string) => {
+    if (!text) return text;
+    const nostrUrlRegex = /(https?:\/\/[^\s]*(?:npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+)/gi;
+    let cleaned = text.replace(nostrUrlRegex, '');
+    const nostrLinkRegex = /nostr:(npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+/gi;
+    cleaned = cleaned.replace(nostrLinkRegex, '');
+    return cleaned.replace(/\s+/g, ' ').trim();
+  };
+
   const handleCardClick = () => {
     // Create appropriate NIP-19 identifier for the event
     try {
@@ -106,7 +116,7 @@ export function BlogCard({ post, variant = 'default' }: BlogCardProps) {
         <div className={`mt-3 ${isFeatured ? 'space-y-3' : ''}`}>
           {isFeatured && (
             <h2 className="heading-sans text-2xl md:text-3xl text-ocean-blue dark:text-wave-foam leading-tight">
-              {post.content.split('\n')[0]?.replace(/^#\s*/, '') || 'Vanlife Abenteuer'}
+              {cleanText(post.content.split('\n')[0]?.replace(/^#\s*/, '') || 'Vanlife Abenteuer')}
             </h2>
           )}
 

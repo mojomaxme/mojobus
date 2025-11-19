@@ -87,11 +87,22 @@ export default function Artikel() {
             return title && title.trim().length > 0;
           })
           .map(event => {
-            const title = event.tags.find(tag => tag[0] === 'title')?.[1] || 'Unbenannter Artikel';
-            const summary = event.tags.find(tag => tag[0] === 'summary')?.[1] || '';
+            // Function to clean Nostr URLs from text
+            const cleanText = (text: string) => {
+              if (!text) return text;
+              const nostrUrlRegex = /(https?:\/\/[^\s]*(?:npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+)/gi;
+              let cleaned = text.replace(nostrUrlRegex, '');
+              const nostrLinkRegex = /nostr:(npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+/gi;
+              cleaned = cleaned.replace(nostrLinkRegex, '');
+              return cleaned.replace(/\s+/g, ' ').trim();
+            };
+
+            const rawTitle = event.tags.find(tag => tag[0] === 'title')?.[1] || 'Unbenannter Artikel';
+            const title = cleanText(rawTitle);
+            const summary = cleanText(event.tags.find(tag => tag[0] === 'summary')?.[1] || '');
             const image = event.tags.find(tag => tag[0] === 'image')?.[1];
             const publishedAt = parseInt(event.tags.find(tag => tag[0] === 'published_at')?.[1] || event.created_at);
-            
+
             const author = AUTHORS.find(a => {
               try {
                 const { data } = nip19.decode(a.npub);

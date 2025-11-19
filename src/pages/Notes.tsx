@@ -95,8 +95,18 @@ export default function Notes() {
               }
             }) || { npub: '', name: 'Unknown', role: 'Author' };
 
+            // Function to clean Nostr URLs from text
+            const cleanText = (text: string) => {
+              if (!text) return text;
+              const nostrUrlRegex = /(https?:\/\/[^\s]*(?:npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+)/gi;
+              let cleaned = text.replace(nostrUrlRegex, '');
+              const nostrLinkRegex = /nostr:(npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+/gi;
+              cleaned = cleaned.replace(nostrLinkRegex, '');
+              return cleaned.replace(/\s+/g, ' ').trim();
+            };
+
             // Create excerpt (first 200 characters)
-            const content = event.content.replace(/\n+/g, ' ').trim();
+            const content = cleanText(event.content.replace(/\n+/g, ' ').trim());
             const excerpt = content.length > 200 ? content.substring(0, 200) + '...' : content;
 
             const wordCount = content.split(/\s+/).filter(word => word.length > 0).length;
@@ -291,8 +301,8 @@ function NoteCard({ note }: { note: Note }) {
           </div>
 
           <div className="text-sm text-muted-foreground line-clamp-4 mb-3">
-            <NoteContent 
-              event={note} 
+            <NoteContent
+              event={note}
               className="text-sm leading-relaxed"
             />
           </div>
