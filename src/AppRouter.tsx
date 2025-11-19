@@ -3,6 +3,8 @@ import { ScrollToTop } from "./components/ScrollToTop";
 
 import Index from "./pages/Index";
 import { About } from "./pages/About";
+import Artikel from "./pages/Artikel";
+import Notes from "./pages/Notes";
 import { NIP19Page } from "./pages/NIP19Page";
 import NotFound from "./pages/NotFound";
 
@@ -12,6 +14,8 @@ export function AppRouter() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/artikel" element={<Artikel />} />
+        <Route path="/notes" element={<Notes />} />
         <Route path="/about" element={<About />} />
         {/* NIP-19 route for npub1, note1, naddr1, nevent1, nprofile1 */}
         <Route path="/:nip19" element={<NIP19Page />} />

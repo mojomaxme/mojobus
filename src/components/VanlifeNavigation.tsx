@@ -2,16 +2,18 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { 
-  Menu, 
-  X, 
-  Home, 
-  Users, 
-  MapPin, 
-  Sun, 
+import {
+  Menu,
+  X,
+  Home,
+  Users,
+  MapPin,
+  Sun,
   Waves,
   Heart,
-  LogIn
+  LogIn,
+  FileText,
+  PenTool
 } from 'lucide-react';
 import { LoginArea } from '@/components/auth/LoginArea';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -36,23 +38,25 @@ export function VanlifeNavigation() {
   }, [location.pathname]);
 
   const navItems = [
-    { path: '/', label: 'Start', icon: Home },
-    { path: '/about', label: 'Über uns', icon: Users },
+    { path: '/', label: 'Home', icon: Home },
+    { path: '/artikel', label: 'Artikel', icon: PenTool },
+    { path: '/notes', label: 'Notes', icon: FileText },
+    { path: '/about', label: 'About', icon: Users },
   ];
 
   return (
     <>
       {/* Desktop Navigation */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled 
-          ? 'nav-glass shadow-lg py-3' 
+        isScrolled
+          ? 'nav-glass shadow-lg py-3'
           : 'bg-transparent py-6'
       }`}>
         <div className="content-max-width">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Link 
-              to="/" 
+            <Link
+              to="/"
               className="flex items-center gap-2 text-2xl font-serif text-ocean-blue dark:text-wave-foam hover:text-sunset-orange transition-colors"
             >
               <Waves className="w-8 h-8" />
@@ -120,11 +124,11 @@ export function VanlifeNavigation() {
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-40 md:hidden">
           {/* Backdrop */}
-          <div 
+          <div
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setIsMobileMenuOpen(false)}
           />
-          
+
           {/* Mobile Menu Panel */}
           <div className="absolute top-0 right-0 bottom-0 w-80 bg-background border-l border-border shadow-xl">
             <div className="p-6 space-y-6">
