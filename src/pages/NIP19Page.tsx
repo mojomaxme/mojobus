@@ -189,7 +189,7 @@ function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }
                 {/* Event ID for reference */}
                 <div className="mt-8 pt-8 border-t border-border">
                   <p className="text-xs text-muted-foreground">
-                    Event ID: {noteId}
+                    Event ID: {naddrId}
                   </p>
                 </div>
               </div>
@@ -586,6 +586,14 @@ function AddressableView({ addrData }: { addrData: any }) {
       </div>
     );
   }
+
+  // Create naddr identifier for reference
+  const naddrId = nip19.naddrEncode({
+    kind: addrData.kind,
+    pubkey: addrData.pubkey,
+    identifier: addrData.identifier,
+    relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
+  });
 
   if (error || !eventData) {
     return (
