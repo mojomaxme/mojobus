@@ -761,7 +761,7 @@ function AddressableView({ addrData }: { addrData: any }) {
                 {/* Event ID for reference */}
                 <div className="mt-8 pt-8 border-t border-border">
                   <p className="text-xs text-muted-foreground">
-                    Event ID: {noteId}
+                    Event ID: {naddrId}
                   </p>
                 </div>
               </div>
