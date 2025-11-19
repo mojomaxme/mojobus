@@ -39,7 +39,7 @@ function cleanText(text: string): string {
 }
 
 // Shared component for displaying full event content
-function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }) {
+function FullEventView({ eventData, eventIdentifier }: { eventData: any; eventIdentifier: string }) {
   const { data: authorData } = useAuthor(eventData.pubkey);
   const author = AUTHORS.find(a => {
     try {
@@ -189,7 +189,7 @@ function FullEventView({ eventData, noteId }: { eventData: any; noteId: string }
                 {/* Event ID for reference */}
                 <div className="mt-8 pt-8 border-t border-border">
                   <p className="text-xs text-muted-foreground">
-                    Event ID: {naddrId}
+                    Event ID: {eventIdentifier}
                   </p>
                 </div>
               </div>
@@ -402,7 +402,7 @@ function NoteView({ noteId }: { noteId: string }) {
     );
   }
 
-  return <FullEventView eventData={eventData} noteId={noteId} />;
+  return <FullEventView eventData={eventData} eventIdentifier={noteId} />;
 }
 
 function EventView({ eventData }: { eventData: any }) {
@@ -504,11 +504,19 @@ function EventView({ eventData }: { eventData: any }) {
     );
   }
 
-  return <FullEventView eventData={fullEventData} noteId={eventData.id} />;
+  return <FullEventView eventData={fullEventData} eventIdentifier={eventData.id} />;
 }
 
 function AddressableView({ addrData }: { addrData: any }) {
   const { nostr } = useNostr();
+
+  // Create naddr identifier for reference
+  const naddrId = nip19.naddrEncode({
+    kind: addrData.kind,
+    pubkey: addrData.pubkey,
+    identifier: addrData.identifier,
+    relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
+  });
 
   const { data: eventData, isLoading, error } = useQuery({
     queryKey: ['article', addrData.kind, addrData.pubkey, addrData.identifier],
@@ -586,14 +594,6 @@ function AddressableView({ addrData }: { addrData: any }) {
       </div>
     );
   }
-
-  // Create naddr identifier for reference
-  const naddrId = nip19.naddrEncode({
-    kind: addrData.kind,
-    pubkey: addrData.pubkey,
-    identifier: addrData.identifier,
-    relays: ['wss://relay.nostr.band', 'wss://relay.damus.io']
-  });
 
   if (error || !eventData) {
     return (
