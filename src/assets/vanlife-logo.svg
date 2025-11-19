@@ -1,0 +1,57 @@
+<svg viewBox="0 0 100 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ocean background with gradient -->
+  <defs>
+    <linearGradient id="oceanGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style={{ stopColor: '#0891b2' }} />
+      <stop offset="50%" style={{ stopColor: '#06b6d4' }} />
+      <stop offset="100%" style={{ stopColor: '#0ea5e9' }} />
+    </linearGradient>
+    <linearGradient id="sunGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style={{ stopColor: '#f59e0b' }} />
+      <stop offset="100%" style={{ stopColor: '#f59e0b' }} />
+    </linearGradient>
+  </defs>
+
+  <!-- Shadow filter for depth -->
+  <filter id="shadow">
+    <feDropShadow dx="0" dy="4" stdDeviation="1" flood-opacity="0.15" flood-color="#000000" />
+  </filter>
+
+  <!-- Van body -->
+  <g filter="url(#shadow)">
+    <!-- Main van body -->
+    <path d="M20 15 L20 35 Q30 40 35 L50 25 55 Q50 25 50 Q55 25 55 L50 25 55 Q45 50 35 L45 50 35 L45 50 35 L45 55 35 L45 50 35 L50 55 35 L45 50 35 L50 55 35 L50 45 50 L50 35 50 L55 45 50 L55 50 65 Q60 45 65 L70 25 45 Q75 30 50 L75 40 60 Q50 35 50 Q55 20 60 Q70 15 45 L75 30 60 Q65 30 45 L55 30 40 Q45 25 50 L50 25 60 L55 30 40 Q40 30 50 L45 30 50 Q50 30 50 L50 30 50 Q50 35 55 L50 30 40 Q50 35 55 L55 35 50 L55 40 50 L55 40 50 L55 40 50 L60 40 50 Q55 40 55 L60 45 55 L55 40 55 L60 45 55 L55 40 60 L65 45 55 L70 50 60 L65 50 70 L60 50 70 L50 50 70 L60 50 70 L55 50 80 L50 50 90 L50 50 100 L55 50 110 L70 50 120 L65 55 130 L55 50 140 L45 55 145 L50 55 150 L50 55 160 L45 50 165 L50 55 170 L60 55 180 L70 55 190 L60 55 200 L70 50 210 L60 55 220 L55 50 230 L60 55 240 Q60 50 250 L55 50 260 L60 50 270 L60 50 280 L55 50 290 L60 55 300 L70 50 310 L60 50 320" fill="url(#oceanGradient)" />
+    
+    <!-- Bottom/back -->
+    <path d="M20 45 L20 50 Q30 55 50 L30 55 55 L30 55 60 Q40 55 60 L30 55 60 Q40 55 65 L40 55 70 L40 55 80 L30 55 90 Q40 55 100 L40 55 110 L40 55 120 L40 55 130 L40 55 140 L40 55 150 L40 55 160 L40 55 170 L40 55 180 L40 55 190 L40 55 200 L40 55 210 L40 55 220 Q40 55 230 L30 55 240 L30 55 250 L20 55 260" fill="url(#oceanGradient)" />
+  </g>
+
+  <!-- Windows -->
+  <g>
+    <!-- Left window -->
+    <rect x="8" y="15" width="8" height="15" rx="2" fill="#1e40af" />
+    <rect x="2" y="2" width="8" height="15" rx="2" fill="#ffffff" />
+    
+    <!-- Center window with divider -->
+    <rect x="15" y="10" width="8" height="18" rx="2" fill="#1e40af" />
+    <line x1="23" y1="15" x2="23" y2="27" stroke="#ffffff" stroke-width="1" />
+    
+    <!-- Right window -->
+    <rect x="27" y="10" width="8" height="18" rx="2" fill="#1e40af" />
+    <rect x="37" y="10" width="8" height="18" rx="2" fill="#1e40af" />
+    <rect x="57" y="10" width="8" height="18" rx="2" fill="#1e40af" />
+  </g>
+
+  <!-- Wheels -->
+  <g>
+    <!-- Left wheel -->
+    <circle cx="7" cy="3" r="1.5" fill="none" stroke="url(#oceanGradient)" stroke-width="1" />
+    
+    <!-- Center wheels -->
+    <circle cx="12" cy="3" r="1.5" fill="none" stroke="url(#oceanGradient)" stroke-width="1" />
+    <circle cx="16" cy="3" r="1.5" fill="none" stroke="url(#oceanGradient)" stroke-width="1" />
+    
+    <!-- Right wheel -->
+    <circle cx="21" cy="3" r="1.5" fill="none" stroke="url(#oceanGradient)" stroke-width="1" />
+  </g>
+</svg>

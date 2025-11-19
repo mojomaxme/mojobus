@@ -1,4 +1,8 @@
 // https://vitejs.dev/config/
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+
 export default defineConfig(() => ({
   define: {
     __APP_VERSION__: new Date().getTime() // Force new build

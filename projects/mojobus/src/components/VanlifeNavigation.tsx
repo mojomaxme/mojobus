@@ -28,7 +28,6 @@ export function VanlifeNavigation() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -54,38 +53,13 @@ export function VanlifeNavigation() {
       }`}>
         <div className="content-max-width">
           <div className="flex items-center justify-between">
-            {/* Logo - Custom Vanlife Design */}
+            {/* Logo - Simple Waves Icon */}
             <Link
               to="/"
               className="flex items-center gap-3 text-2xl font-serif text-ocean-blue dark:text-wave-foam hover:text-sunset-orange transition-colors"
             >
-              {/* Custom larger Vanlife logo with your branding */}
-              <div className="relative w-12 h-12">
-                {/* Ocean background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-ocean-blue via-wave-foam to-sunset-orange rounded-full"></div>
-                {/* Van outline */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="relative">
-                    {/* Van body */}
-                    <svg viewBox="0 0 30 18" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-8 h-5">
-                      <path d="M1 1c0 .5.5.5 0 0 1 0h22M23 2c.5.5 0 0 1 0h22" fill="currentColor" className="text-sunset-orange" />
-                    </svg>
-                    {/* Windows */}
-                    <svg viewBox="0 0 28 14" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute -top-1 left-1 w-8 h-4">
-                      <rect x="2" y="2" width="4" height="4" rx="0.5" fill="currentColor" className="text-ocean-blue" />
-                      <rect x="8" y="2" width="4" height="4" rx="0.5" fill="currentColor" className="text-ocean-blue" />
-                      <rect x="14" y="2" width="4" height="4" rx="0.5" fill="currentColor" className="text-ocean-blue" />
-                    </svg>
-                    {/* Wheels */}
-                    <svg viewBox="0 0 28 12" fill="none" xmlns="http://www.w3.org/2000/svg" className="absolute -top-0 left-2 w-8 h-3">
-                      <circle cx="7" cy="3" r="1.5" fill="none" stroke="currentColor" strokeWidth="1" />
-                      <circle cx="21" cy="3" r="1.5" fill="none" stroke="currentColor" strokeWidth="1" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-              {/* Larger text - vanlife motto */}
-              <span className="hidden sm:inline-block text-lg font-bold ml-3 text-ocean-blue dark:text-wave-foam">Mojobus</span>
+              <Waves className="w-8 h-8" />
+              <span className="hidden sm:inline">Mojobus</span>
             </Link>
 
             {/* Desktop Menu */}
@@ -97,7 +71,7 @@ export function VanlifeNavigation() {
                   className={`flex items-center gap-2 px-3 py-2 rounded-full transition-all duration-200 ${
                     location.pathname === path
                       ? 'bg-sunset-orange text-white'
-                      : 'text-muted-foreground hover:text-ocean-blue hover:bg-sand-beige/50'
+                        : 'text-muted-foreground hover:text-ocean-blue hover:bg-sand-beige/50'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -158,7 +132,7 @@ export function VanlifeNavigation() {
           <div className="absolute top-0 right-0 bottom-0 w-80 bg-background border-l border-border shadow-xl">
             <div className="p-6 space-y-6">
               {/* Header */}
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xl font-serif text-ocean-blue">
                   <Waves className="w-8 h-8" />
                   <span>Mojobus</span>
@@ -182,7 +156,6 @@ export function VanlifeNavigation() {
                   <X className="w-5 h-5" />
                 </Button>
               </div>
-              </div>
 
               {/* Navigation */}
               <div className="space-y-2">
@@ -193,7 +166,7 @@ export function VanlifeNavigation() {
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                       location.pathname === path
                         ? 'bg-sunset-orange text-white'
-                        : 'text-muted-foreground hover:text-ocean-blue hover:bg-sand-beige/50'
+                          : 'text-muted-foreground hover:text-ocean-blue hover:bg-sand-beige/50'
                     }`}
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
@@ -215,9 +188,9 @@ export function VanlifeNavigation() {
                     <span>Vanlife Explorer</span>
                   </div>
                 </div>
-                <div className="text-xs text-muted-foreground text-center">
-                  Version 1.0.0
-                </div>
+              </div>
+              <div className="text-center text-xs text-muted-foreground">
+                Version 1.0.0
               </div>
             </div>
           </div>
@@ -228,4 +201,6 @@ export function VanlifeNavigation() {
       <div className="h-20" />
     </>
   );
-}
+};
+
+export default VanlifeNavigation;
