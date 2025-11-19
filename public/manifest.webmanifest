@@ -1,0 +1,74 @@
+{
+  "name": "Mojobus - Vanlife Adventures",
+  "short_name": "Mojobus",
+  "description": "Perpetual Traveler – Vanlife, Oceanview und die Freiheit des Lebens auf vier Rädern. Begleite Mojo und Leon auf ihren Abenteuern durch Europa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0891b2",
+  "orientation": "portrait-primary",
+  "categories": ["lifestyle", "travel", "adventure"],
+  "lang": "de",
+  "dir": "ltr",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Artikel",
+      "short_name": "Artikel",
+      "description": "Lange Artikel lesen",
+      "url": "/artikel",
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "short_name": "Notes", 
+      "description": "Kurze Notes ansehen",
+      "url": "/notes",
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "About",
+      "short_name": "About",
+      "description": "Über Mojobus",
+      "url": "/about",
+      "icons": [
+        {
+          "src": "/favicon.ico",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot1.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/screenshot2.png", 
+      "sizes": "375x667",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ]
+}

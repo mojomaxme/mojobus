@@ -8,6 +8,20 @@ export default defineConfig(() => ({
   server: {
     host: "::",
     port: 8080,
+    headers: {
+      // Cache control for development (lower duration)
+      'Cache-Control': 'public, max-age=3600', // 1 hour for development
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        // Add hash to filenames for better caching
+        entryFileNames: `assets/[name].[hash].js`,
+        chunkFileNames: `assets/[name].[hash].js`,
+        assetFileNames: `assets/[name].[hash].[ext]`,
+      },
+    },
   },
   plugins: [
     react(),
