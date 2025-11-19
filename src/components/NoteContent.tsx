@@ -54,14 +54,7 @@ export function NoteContent({
                 className="max-w-full h-auto rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
                 loading="lazy"
               />
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-muted-foreground hover:text-blue-500 mt-1 block"
-              >
-                {url}
-              </a>
+
             </div>
           );
         } else if (isVideo) {
@@ -76,14 +69,7 @@ export function NoteContent({
               >
                 Ihr Browser unterstützt dieses Videoformat nicht.
               </video>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-muted-foreground hover:text-blue-500 mt-1 block"
-              >
-                {url}
-              </a>
+
             </div>
           );
         } else {
