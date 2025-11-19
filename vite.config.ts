@@ -10,7 +10,7 @@ export default defineConfig(() => ({
     port: 8080,
     headers: {
       // Cache control for development (lower duration)
-      'Cache-Control': 'public, max-age=3600', // 1 hour for development
+      'Cache-Control': 'public, max-age=0, no-cache', // No caching for development
     },
   },
   build: {
