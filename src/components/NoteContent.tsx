@@ -69,6 +69,10 @@ export function NoteContent({
       }
     });
 
+    // Also remove all Nostr URLs from the text to prevent them from being displayed as text
+    const nostrUrlRegex = /(https?:\/\/[^\s]*(?:npub1|note1|nprofile1|nevent1|naddr1)[023456789acdefghjklmnpqrstuvwxyz]+)/gi;
+    processedText = processedText.replace(nostrUrlRegex, '');
+
     // Clean up multiple spaces and newlines
     processedText = processedText.replace(/\n\s*\n/g, '\n\n').trim();
 
